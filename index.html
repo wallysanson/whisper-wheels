@@ -328,7 +328,6 @@ html,body{overflow-x:clip}
 .chip{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 1px rgba(124,206,252,.5),0 14px 30px -10px rgba(10,120,190,.35);font:600 13px/1 var(--body);color:var(--slate-deep);white-space:nowrap;animation:float 6s ease-in-out infinite}
 .chip i{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--grad);color:#fff;font-style:normal;font-size:12px}
 .chip.c1{top:9%;left:-22px}
-.chip.c2{top:40%;right:-24px;animation-delay:-2s}
 .chip.c3{bottom:12%;right:-14px;flex-direction:column;align-items:flex-start;gap:8px;animation-delay:-4s}
 .chip .k{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 @keyframes float{50%{transform:translateY(-10px)}}
@@ -336,18 +335,18 @@ html,body{overflow-x:clip}
 .mini-wave b{width:3px;border-radius:3px;background:var(--grad);animation:eq 1s ease-in-out infinite}
 .mini-wave b:nth-child(n+8){animation:none;height:3px!important;opacity:.7}
 @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-@media (max-width:900px){.chip.c1{left:4px}.chip.c2{right:4px}.chip.c3{right:8px}.orbit.o1{width:108%}}
+@media (max-width:900px){.chip.c1{left:4px}.chip.c3{right:8px}.orbit.o1{width:108%}}
 /* Phones: show the product first, compact, then the headline and price */
 @media (max-width:900px){
   .hero-grid{gap:20px}
   .hero-stage{order:-1;width:100%;max-width:340px;margin:0 auto}
   .hero-stage .hero-art.has-photo{aspect-ratio:1/1;max-width:none;border-radius:28px}
   .hero-stage .hero-art.has-photo .art-img{object-fit:cover;object-position:50% 25%}
-  .orbit,.chip.c2,.chip.c3{display:none}
+  .orbit,.chip.c3{display:none}
   .chip.c1{left:-6px;top:14px}
 }
 @media (max-width:480px){.hero-stage{max-width:270px}}
-@media (max-width:480px){.chip{font-size:12px;padding:8px 11px}.chip.c2{display:none}}
+@media (max-width:480px){.chip{font-size:12px;padding:8px 11px}}
 
 /* ticker */
 .ticker{position:relative;z-index:2;margin-top:-34px;margin-bottom:56px;background:var(--grad);color:#fff;transform:rotate(-1.2deg) scale(1.02);box-shadow:0 20px 40px -18px rgba(10,120,190,.6);overflow:hidden}
@@ -519,7 +518,6 @@ footer{background:linear-gradient(180deg,var(--ice-blue),#DDF3FF)}
         </picture>
     </div>
       <span class="chip c1" aria-hidden="true"><i>✓</i>Slip-on fit</span>
-      <span class="chip c2" aria-hidden="true"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01"/><path d="M15 9.5h.01"/></svg></i>Easy install</span>
       <span class="chip c3" aria-hidden="true"><span class="k">Rattle → hush</span><span class="mini-wave"><b style="height:40%"></b><b style="height:90%;animation-delay:-.2s"></b><b style="height:60%;animation-delay:-.5s"></b><b style="height:100%;animation-delay:-.1s"></b><b style="height:55%;animation-delay:-.7s"></b><b style="height:80%;animation-delay:-.3s"></b><b style="height:45%;animation-delay:-.6s"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></span>
     </div>
   </div>
