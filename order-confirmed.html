@@ -85,31 +85,39 @@
 (function(){
   var C=window.WW_SHOP||{}, q=new URLSearchParams(location.search);
   var status=(q.get('status')||'').toLowerCase(), pay=q.get('payment')||'', qty=Math.max(1,parseInt(q.get('qty'),10)||1);
-  var looksFailed=status==='failed'||status==='canceled'||status==='cancelled';
   if(C.shipNote)document.querySelectorAll('.js-shipnote').forEach(function(e){e.textContent=C.shipNote;});
   function show(state){document.querySelectorAll('.status').forEach(function(s){s.hidden=s.dataset.state!==state;});}
-  function paid(){
+  function showPaid(){
     show('succeeded');
     if(pay){var r=document.querySelector('.js-ref');r.textContent='Payment reference: '+pay;r.hidden=false;}
-    // Count the purchase once per payment, even if this page is reloaded
-    var key='ww_paid_'+(pay||'x');
-    try{if(!localStorage.getItem(key)){localStorage.setItem(key,'1');
-      var value=(Number(C.price)||29.99)*qty;
-      if(window.fbq)window.fbq('track','Purchase',{value:value,currency:'USD',num_items:qty},{eventID:pay||undefined});
-      if(window.va)window.va('event',{name:'purchase'});
-    }}catch(e){}
   }
-  if(status==='succeeded'){paid();return;}
-  if(!pay){show(status?'failed':'none');return;}
-  // The link can arrive with a misleading status (e.g. after Apple Pay), so ask our own order records,
-  // which Whop updates the moment a payment succeeds. Only call it failed if Whop never reports it paid.
-  show('processing');
-  var tries=0;
-  (function check(){
+  // Tell Meta about the sale only after Whop has confirmed this exact payment (via /api/order-status),
+  // and only once per payment, so a reload, a copied link or a typed-in URL never counts as an extra sale.
+  var tracked=false;
+  function track(){
+    if(tracked)return; tracked=true;
+    var key='ww_paid_'+pay;
+    try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1');}catch(e){}
+    var value=(Number(C.price)||29.99)*qty;
+    if(window.fbq)window.fbq('track','Purchase',{value:value,currency:'USD',num_items:qty},{eventID:pay});
+    if(window.va)window.va('event',{name:'purchase'});
+  }
+  if(!pay){show(status==='succeeded'?'succeeded':(status?'failed':'none'));return;}
+  // Whop's link says "succeeded" for most payments, so show the thank-you right away.
+  // The link can also arrive with a misleading status (e.g. after Apple Pay), so either way
+  // ask our own order records, which Whop's webhook updates the moment a payment succeeds.
+  var trusted=status==='succeeded', tries=0;
+  if(trusted)showPaid(); else show('processing');
+  function ask(){
     fetch('/api/order-status?payment='+encodeURIComponent(pay),{cache:'no-store'}).then(function(r){return r.json();})
-      .then(function(d){if(d&&d.paid){paid();return;} next();}).catch(next);
-  })();
-  function next(){ if(++tries<10){setTimeout(function(){fetch('/api/order-status?payment='+encodeURIComponent(pay),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(d&&d.paid)paid();else next();}).catch(next);},2000);} else{show('failed');} }
+      .then(function(d){if(d&&d.paid){showPaid();track();}else retry();}).catch(retry);
+  }
+  function retry(){
+    tries++;
+    if(!trusted&&tries===10)show('failed');   // ~20s with no confirmation: show the "couldn't confirm" note
+    if(tries<30)setTimeout(ask,2000);         // keep checking for ~1 minute in case the webhook is slow
+  }
+  ask();
 })();
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
